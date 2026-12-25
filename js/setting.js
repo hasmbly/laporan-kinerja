@@ -1,7 +1,7 @@
 export const SETTING_AWAL = {
   panti: '',
   singkatanPanti: '',
-  kota: '',
+  kota: 'Jakarta',
   koordinator: { nama: '', nomor: 'NIP ' },
   petugas: { nama: '', namaCover: '', nomor: 'ID PJLP ' },
   pejabat: { nama: '', nomor: 'NIP ' },

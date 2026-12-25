@@ -1,9 +1,9 @@
 import { ambilNilai } from './setting.js';
 import { buatElemen } from './elemen.js';
+import { KELOMPOK_PANTI, cariPanti } from './panti.js';
 
 const BAGIAN = [
   ['Data utama', [
-    ['panti', 'Nama panti'],
     ['singkatanPanti', 'Singkatan panti'],
     ['kota', 'Kota'],
   ]],
@@ -39,6 +39,7 @@ const BAGIAN = [
 ];
 
 const LEBAR_LOGO_MAKSIMAL = 600;
+const PANTI_LAIN = 'lainnya';
 
 async function kecilkanLogo(file) {
   const gambar = await createImageBitmap(file);
@@ -54,6 +55,23 @@ function buatIsian(setting, [jalur, nama, baris], saatBerubah) {
   isian.dataset.jalur = jalur;
   isian.addEventListener('input', () => saatBerubah(jalur, isian.value));
   return buatElemen('label', {}, [nama, isian]);
+}
+
+function buatPilihPanti(setting, isianSingkatan, saatBerubah) {
+  const kelompok = KELOMPOK_PANTI.map(({ jenis, daftar }) => buatElemen('optgroup', { label: jenis }, daftar.map((nama) => new Option(nama, `${jenis} ${nama}`))));
+  const pilihan = buatElemen('select', { id: 'pilih-panti' }, [new Option('Pilih panti', ''), ...kelompok, new Option('Lainnya, tulis sendiri', PANTI_LAIN)]);
+  pilihan.value = cariPanti(setting.panti)?.nama ?? (setting.panti ? PANTI_LAIN : '');
+  const tulisSendiri = buatIsian(setting, ['panti', 'Tulis nama panti'], saatBerubah);
+  tulisSendiri.hidden = pilihan.value !== PANTI_LAIN;
+  pilihan.addEventListener('change', () => {
+    const panti = cariPanti(pilihan.value);
+    tulisSendiri.hidden = pilihan.value !== PANTI_LAIN;
+    tulisSendiri.querySelector('input').value = '';
+    isianSingkatan.value = panti?.singkatan ?? '';
+    saatBerubah('panti', panti?.nama ?? '');
+    saatBerubah('singkatanPanti', isianSingkatan.value);
+  });
+  return [buatElemen('label', {}, ['Nama panti', pilihan]), tulisSendiri];
 }
 
 function buatPilihLogo(setting, saatBerubah) {
@@ -78,6 +96,8 @@ export function tampilkanFormSetting(wadah, setting, saatBerubah) {
     buatElemen('summary', { textContent: judul }),
     ...daftar.map((isian) => buatIsian(setting, isian, saatBerubah)),
   ]));
+  const isianSingkatan = bagian[0].querySelector('[data-jalur="singkatanPanti"]');
+  bagian[0].querySelector('summary').after(...buatPilihPanti(setting, isianSingkatan, saatBerubah));
   bagian.at(-1).append(buatPilihLogo(setting, saatBerubah));
   const bantuan = buatElemen('p', {
     className: 'petunjuk',
