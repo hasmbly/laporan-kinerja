@@ -20,7 +20,16 @@
         <button type="button" id="bulan-berikutnya" aria-label="Bulan berikutnya">›</button>
       </header>
 
-      <p class="info" id="info-pasang" hidden>Supaya data tidak hilang, pasang dulu di iPhone: buka menu <b>Bagikan</b> di Safari, pilih <b>Tambah ke Layar Utama</b>, lalu isi data dari ikon itu.</p>
+      <div class="info" id="info-pasang" hidden>
+        <b>Pasang dulu di iPhone, supaya data tidak hilang</b>
+        <ol>
+          <li>Ketuk tombol <b>Bagikan</b> di Safari (kotak dengan panah ke atas).</li>
+          <li>Pilih <b>Tambah ke Layar Utama</b>, lalu ketuk <b>Tambah</b>.</li>
+          <li>Tutup Safari dan buka ikon <b>Laporan</b> di layar utama.</li>
+        </ol>
+      </div>
+
+      <div class="info" id="langkah"></div>
 
       <fieldset class="penanda" id="penanda">
         <legend>Pilih tanda, lalu ketuk tanggalnya</legend>
@@ -66,12 +75,32 @@
       </div>
       <div id="hasil-backup" role="status"></div>
     </section>
+
+    <section id="layar-panduan" hidden>
+      <h1>Panduan</h1>
+      <ol class="panduan">
+        <li><b>Isi data di Setting.</b> Cukup sekali. Ubah lagi kalau ada nama yang berganti.</li>
+        <li><b>Tandai tanggal di Kalender.</b> Pilih tandanya, lalu ketuk tanggalnya. Ketuk tandanya sekali lagi kalau sudah selesai.</li>
+        <li><b>Cek kegiatan setiap hari.</b> Ketuk <b>Mulai cek</b>, perbaiki yang berbeda, lalu ketuk <b>Sudah sesuai</b>.</li>
+        <li><b>Buat file Word.</b> Kalau semua tanggal sudah ada ✓, ketuk <b>Buat laporan Word</b> dan <b>Buat cover Word</b>.</li>
+        <li><b>Simpan backup.</b> Tombolnya ada di bagian bawah Setting.</li>
+      </ol>
+      <button type="button" class="utama" id="ulangi-tour">Tunjukkan caranya lagi</button>
+
+      <h2>Kalau ada yang berbeda</h2>
+      <details><summary>Salah menandai tanggal</summary><p>Pilih tanda yang benar, lalu ketuk tanggal itu lagi. Untuk mengosongkannya, pilih <b>Hapus tanda</b>.</p></details>
+      <details><summary>Kegiatan rutin berubah</summary><p>Ubah di menu <b>Kegiatan</b>. Isinya dipakai untuk tanggal yang ditandai setelah itu.</p></details>
+      <details><summary>Judul kolom, cover, atau pejabat berganti</summary><p>Ubah di <b>Setting</b>, lalu buat lagi file Word-nya.</p></details>
+      <details><summary>Piket di hari terakhir bulan</summary><p>Tandai seperti biasa. Lanjutannya otomatis masuk ke laporan bulan berikutnya, di tanggal 1.</p></details>
+      <details><summary>Ganti HP</summary><p>Simpan backup di HP lama dan kirim filenya ke HP baru. Di HP baru, buka Setting, lalu pilih <b>Kembalikan dari backup</b>.</p></details>
+    </section>
   </main>
 
   <nav>
     <button type="button" data-layar="kalender">Kalender</button>
     <button type="button" data-layar="kegiatan">Kegiatan</button>
     <button type="button" data-layar="setting">Setting</button>
+    <button type="button" data-layar="panduan">Panduan</button>
   </nav>
 
   <dialog id="editor">

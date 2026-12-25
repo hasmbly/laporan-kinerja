@@ -3,6 +3,7 @@ import { hitungBarisTeks } from './ukuran-teks.js';
 
 export const JENIS = { normal: 'Normal', piket: 'Piket', lepas: 'Lepas piket', cuti: 'Cuti', libur: 'Libur' };
 export const BARIS_MAKSIMAL = 38;
+export const BELUM_DITANDAI = 'belum ditandai';
 
 const LEBAR_KEGIATAN_PT = 239;
 const LEBAR_KETERANGAN_PT = 102;
@@ -94,7 +95,7 @@ function masalahIsi(daftarBaris) {
 
 function masalahHari(semuaHari, iso) {
   const hari = semuaHari[iso];
-  if (!hari) return 'belum ditandai';
+  if (!hari) return BELUM_DITANDAI;
   if (perluAlasan(hari.jenis)) return hari.alasan.trim() ? null : 'keterangannya belum diisi';
   if (!perluDicek(hari.jenis)) return null;
   const masalah = masalahIsi(hari.baris) ?? (hari.lanjutan && masalahIsi(hari.lanjutan));

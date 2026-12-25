@@ -1,11 +1,12 @@
 import { tampilkanDaftarKegiatan } from './daftar-kegiatan.js';
 import { buatElemen, buatTombol } from './elemen.js';
 import { tampilkanFormSetting } from './form-setting.js';
-import { JENIS, buatHari, cariMasalah, hapusTanda, perluAlasan, susunHalaman, tandai } from './laporan.js';
+import { BELUM_DITANDAI, JENIS, buatHari, cariMasalah, hapusTanda, perluAlasan, susunHalaman, tandai } from './laporan.js';
 import { settingCoverKosong, settingHarianKosong, ubahNilai } from './setting.js';
 import { bacaBackup, buatBackup, muatData, simpanData } from './simpan.js';
 import { NAMA_BULAN, tanggalDalamBulan, tulisJudulTanggal, urutanHari } from './tanggal.js';
 import { NAMA_TEMPLATE } from './template.js';
+import { mulaiTour, tourSudahDilihat } from './tour.js';
 import { buatCoverWord, buatLaporanWord, keFileWord } from './word.js';
 
 const cari = (id) => document.getElementById(id);
@@ -47,6 +48,7 @@ function bukaLayar(nama) {
     tombol.toggleAttribute('aria-current', aktif);
     cari(`layar-${tombol.dataset.layar}`).hidden = !aktif;
   }
+  if (nama === 'kalender') tampilkanLangkah();
   window.scrollTo(0, 0);
 }
 
@@ -89,6 +91,24 @@ function buatTanggal(iso, masalah) {
   return tombol;
 }
 
+function langkahBerikutnya() {
+  if (settingHarianKosong(data.setting).length) {
+    return ['Langkah 1: isi nama panti, petugas, dan koordinator dulu.', buatTombol('Isi data', () => bukaLayar('setting'))];
+  }
+  const masalah = cariMasalah(data.hari, tahun, bulan);
+  const belumDitandai = masalah.filter(({ pesan }) => pesan === BELUM_DITANDAI).length;
+  if (belumDitandai) return [`Langkah 2: tandai ${belumDitandai} tanggal lagi. Pilih tandanya di bawah, lalu ketuk tanggalnya.`];
+  if (masalah.length) {
+    return [`Langkah 3: cek kegiatan ${masalah.length} hari lagi.`, buatTombol('Mulai cek', () => bukaEditor(masalah[0].iso))];
+  }
+  return ['Langkah 4: semua tanggal sudah siap. Buat file Word dengan tombol di bawah kalender.'];
+}
+
+function tampilkanLangkah() {
+  const [teks, ...tombol] = langkahBerikutnya();
+  cari('langkah').replaceChildren(buatElemen('p', { textContent: teks }), ...tombol);
+}
+
 function tampilkanKalender() {
   const tanggal = tanggalDalamBulan(tahun, bulan);
   const masalah = new Map(cariMasalah(data.hari, tahun, bulan).map(({ iso, pesan }) => [iso, pesan]));
@@ -98,6 +118,7 @@ function tampilkanKalender() {
   daftar[0].style.gridColumnStart = urutanHari(tanggal[0]) + 1;
   cari('kalender').replaceChildren(...namaHari, ...daftar);
   cari('hasil').replaceChildren();
+  tampilkanLangkah();
 }
 
 function gantiBulan(arah) {
@@ -302,6 +323,7 @@ function pasangTombol() {
   cari('buat-cover').addEventListener('click', buatCover);
   cari('backup').addEventListener('click', () => tawarkanFile(cari('hasil-backup'), buatBackup(data)));
   cari('restore').addEventListener('change', kembalikanBackup);
+  cari('ulangi-tour').addEventListener('click', () => mulaiTour(bukaLayar));
   for (const tombol of document.querySelectorAll('nav button')) tombol.addEventListener('click', () => bukaLayar(tombol.dataset.layar));
 }
 
@@ -309,6 +331,9 @@ pasangTombol();
 pilihPenanda(TANPA_PENANDA);
 tampilkanSemua();
 bukaLayar('kalender');
-cari('info-pasang').hidden = navigator.standalone !== false;
+// navigator.standalone hanya ada di iPhone dan iPad. Nilainya false kalau dibuka di Safari, bukan dari ikon Layar Utama.
+const belumDipasang = navigator.standalone === false;
+cari('info-pasang').hidden = !belumDipasang;
+if (!belumDipasang && !tourSudahDilihat()) mulaiTour(bukaLayar);
 navigator.storage?.persist?.();
 navigator.serviceWorker?.register('sw.js');

@@ -2,7 +2,7 @@ const CACHE = 'laporan-kinerja';
 const FILE = [
   './', 'gaya.css', 'ikon.png', 'manifest.webmanifest', 'vendor/jszip.min.js',
   'js/aplikasi.js', 'js/daftar-kegiatan.js', 'js/elemen.js', 'js/form-setting.js', 'js/laporan.js', 'js/setting.js',
-  'js/simpan.js', 'js/tanggal.js', 'js/template.js', 'js/ukuran-teks.js', 'js/word.js',
+  'js/simpan.js', 'js/tanggal.js', 'js/template.js', 'js/tour.js', 'js/ukuran-teks.js', 'js/word.js',
 ];
 
 self.addEventListener('install', (event) => {
