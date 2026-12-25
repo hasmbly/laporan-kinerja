@@ -6,6 +6,7 @@ const BARIS_TARGET = 34;
 const LEBAR_KOLOM = [563, 1513, 5007, 2268];
 const LEBAR_LOGO_EMU = 1556385;
 const TINGGI_LOGO_EMU = 1583055;
+const EMU_PER_DXA = 635;
 const TIPE_WORD = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
 const NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"';
@@ -69,9 +70,20 @@ function kakiHalaman({ harian, koordinator, petugas }) {
   ])], { inden: -300 }) + PARAGRAF_PENUTUP;
 }
 
-function gambarLogo() {
-  const ukuran = `cx="${LEBAR_LOGO_EMU}" cy="${TINGGI_LOGO_EMU}"`;
-  return `<w:p><w:pPr>${jarak(1170)}<w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent ${ukuran}/><wp:docPr id="1" name="Logo"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="1" name="Logo"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdLogo"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext ${ukuran}/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
+// Lebar dan tinggi gambar tertulis di 24 byte pertama file PNG.
+function ukuranPng(logo) {
+  const byte = Uint8Array.from(atob(logo.split(',')[1].slice(0, 32)), (huruf) => huruf.charCodeAt(0));
+  const isi = new DataView(byte.buffer);
+  return { lebar: isi.getUint32(16), tinggi: isi.getUint32(20) };
+}
+
+function gambarLogo(logo) {
+  const asli = ukuranPng(logo);
+  const skala = Math.min(LEBAR_LOGO_EMU / asli.lebar, TINGGI_LOGO_EMU / asli.tinggi);
+  const tinggi = Math.round(asli.tinggi * skala);
+  const ukuran = `cx="${Math.round(asli.lebar * skala)}" cy="${tinggi}"`;
+  const sisaTinggi = Math.round((TINGGI_LOGO_EMU - tinggi) / EMU_PER_DXA);
+  return `<w:p><w:pPr>${jarak(1170 + sisaTinggi)}<w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent ${ukuran}/><wp:docPr id="1" name="Logo"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="1" name="Logo"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdLogo"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext ${ukuran}/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
 }
 
 function tandaTanganCover(jabatan, nama, nomor) {
@@ -86,7 +98,7 @@ function isiCover(setting, tahun, bulan) {
   const lebar = [5070, 4819];
   const barisKosong = paragraf('', { font: 'Arial', spasi: jarak(0) }).repeat(4);
   return [
-    gambarLogo(),
+    gambarLogo(cover.logo),
     ...isi(cover.judul).split('\n').map((teks) => paragraf(teks, { font: 'Arial', pt: 16, tebal: true, rata: 'center', spasi: jarak(200) })),
     paragraf('', { font: 'Arial', pt: 16 }).repeat(2),
     paragraf(isi(cover.tempatTanggal), { font: 'Arial', rata: 'right', indenKanan: 430 }),

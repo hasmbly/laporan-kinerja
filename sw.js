@@ -5,24 +5,18 @@ const FILE = [
   'js/simpan.js', 'js/tanggal.js', 'js/template.js', 'js/tour.js', 'js/ukuran-teks.js', 'js/word.js',
 ];
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILE)));
-});
-
-// Versi terbaru dari internet didahulukan. Salinan di HP dipakai saat tidak ada internet.
-async function ambil(request) {
-  try {
-    const jawaban = await fetch(request);
-    if (jawaban.ok) (await caches.open(CACHE)).put(request, jawaban.clone());
-    return jawaban;
-  } catch (error) {
-    const salinan = await caches.match(request, { ignoreSearch: true });
-    if (salinan) return salinan;
-    throw error;
-  }
+async function simpanSalinan() {
+  const cache = await caches.open(CACHE);
+  await cache.addAll(FILE.map((file) => new Request(file, { cache: 'no-cache' })));
 }
 
+self.addEventListener('install', (event) => event.waitUntil(simpanSalinan()));
+
+// Salinan di HP dipakai lebih dulu supaya aplikasi tetap terbuka saat sinyal jelek.
+// Versi terbaru diambil di belakang layar dan dipakai saat aplikasi dibuka berikutnya.
 self.addEventListener('fetch', (event) => {
-  const milikSendiri = event.request.url.startsWith(self.registration.scope);
-  if (event.request.method === 'GET' && milikSendiri) event.respondWith(ambil(event.request));
+  const { request } = event;
+  if (request.method !== 'GET' || !request.url.startsWith(self.registration.scope)) return;
+  event.respondWith(caches.match(request, { ignoreSearch: true }).then((salinan) => salinan ?? fetch(request)));
+  if (request.mode === 'navigate') event.waitUntil(simpanSalinan().catch(() => {}));
 });

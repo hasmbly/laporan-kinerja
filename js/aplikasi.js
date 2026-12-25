@@ -15,6 +15,7 @@ const TANPA_PENANDA = '';
 
 let data = muatData();
 let penanda = TANPA_PENANDA;
+const alasanTerakhir = { cuti: '', libur: '' };
 let { tahun, bulan } = bulanLaporan();
 
 // Laporan biasanya dibuat di akhir bulan atau awal bulan berikutnya.
@@ -58,10 +59,17 @@ function pilihPenanda(jenis) {
   penanda = penanda === jenis ? TANPA_PENANDA : jenis;
   for (const tombol of cari('penanda').querySelectorAll('button')) tombol.setAttribute('aria-pressed', tombol.dataset.jenis === penanda);
   cari('kotak-alasan').hidden = !perluAlasan(penanda);
+  cari('alasan').value = alasanTerakhir[penanda] ?? '';
   cari('kotak-ramadan').hidden = !['normal', 'piket'].includes(penanda);
   cari('petunjuk').textContent = penanda
     ? `Ketuk tanggal untuk ${penanda === 'hapus' ? 'menghapus tandanya' : `menandai ${PENANDA[penanda]}`}. Ketuk tombolnya lagi kalau sudah selesai.`
     : 'Ketuk tanggal untuk melihat, mengubah, dan mengecek kegiatannya.';
+}
+
+function bolehGantiTanda(iso) {
+  const hari = data.hari[iso];
+  if (!hari?.dicek && !hari?.diubah) return true;
+  return confirm(`Kegiatan ${tulisJudulTanggal(iso)} sudah dicek atau diubah. Ganti tandanya? Kegiatan yang sudah diubah akan hilang.`);
 }
 
 function ketukTanggal(iso) {
@@ -74,7 +82,7 @@ function ketukTanggal(iso) {
     return;
   }
   if (penanda === data.hari[iso]?.jenis && !perluAlasan(penanda)) return;
-  if (data.hari[iso]?.dicek && !confirm(`${tulisJudulTanggal(iso)} sudah dicek. Ganti tandanya? Kegiatan yang sudah diubah akan hilang.`)) return;
+  if (!bolehGantiTanda(iso)) return;
   data.hari = penanda === 'hapus' ? hapusTanda(data.hari, iso) : tandai(data.hari, iso, penanda, pilihanTanda());
   simpan();
   tampilkanKalender();
@@ -139,7 +147,11 @@ function buatPilihanJenis(iso) {
   if (!data.hari[iso]) pilihan.unshift(new Option('Belum ditandai', '', true, true));
   const select = buatElemen('select', { id: 'jenis-hari' }, pilihan);
   select.addEventListener('change', () => {
-    data.hari = tandai(data.hari, iso, select.value, { ...pilihanTanda(), namaTemplate: data.hari[iso]?.namaTemplate ?? 'biasa' });
+    if (!bolehGantiTanda(iso)) {
+      select.value = data.hari[iso].jenis;
+      return;
+    }
+    data.hari = tandai(data.hari, iso, select.value, { template: data.template, namaTemplate: data.hari[iso]?.namaTemplate });
     simpan();
     bukaEditor(iso);
   });
@@ -160,9 +172,12 @@ function buatPilihanTemplate(iso, hari) {
   return buatElemen('label', {}, ['Kegiatan awal', select]);
 }
 
-function buatBagianKegiatan(judul, daftar) {
+function buatBagianKegiatan(judul, daftar, hari) {
   const wadah = buatElemen('div');
-  tampilkanDaftarKegiatan(wadah, daftar, simpan);
+  tampilkanDaftarKegiatan(wadah, daftar, () => {
+    hari.diubah = true;
+    simpan();
+  });
   return [buatElemen('h3', { textContent: judul }), wadah];
 }
 
@@ -181,9 +196,9 @@ function isiEditor(iso) {
   if (hari.baris) {
     isi.push(buatPilihanTemplate(iso, hari));
     isi.push(buatElemen('p', { className: 'petunjuk', textContent: 'Cocokkan dengan yang benar-benar dikerjakan. Kalau jamnya sama dengan baris di atasnya, kosongkan jamnya.' }));
-    isi.push(...buatBagianKegiatan(hari.lanjutan ? 'Hari pertama piket' : 'Kegiatan', hari.baris));
+    isi.push(...buatBagianKegiatan(hari.lanjutan ? 'Hari pertama piket' : 'Kegiatan', hari.baris, hari));
   }
-  if (hari.lanjutan) isi.push(...buatBagianKegiatan('Lanjutan besok pagi', hari.lanjutan));
+  if (hari.lanjutan) isi.push(...buatBagianKegiatan('Lanjutan besok pagi', hari.lanjutan, hari));
   return isi;
 }
 
@@ -315,6 +330,9 @@ function pasangTombol() {
   cari('pilih-template').append(...Object.entries(NAMA_TEMPLATE).map(([kunci, nama]) => new Option(nama, kunci)));
   cari('pilih-template').addEventListener('change', tampilkanTemplate);
   cari('pilih-bagian').addEventListener('change', tampilkanTemplate);
+  cari('alasan').addEventListener('input', () => {
+    alasanTerakhir[penanda] = cari('alasan').value;
+  });
   cari('bulan-sebelumnya').addEventListener('click', () => gantiBulan(-1));
   cari('bulan-berikutnya').addEventListener('click', () => gantiBulan(1));
   cari('tutup-editor').addEventListener('click', () => cari('editor').close());

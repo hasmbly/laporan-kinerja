@@ -5,7 +5,7 @@ const JARAK_SOROT = 6;
 
 const LANGKAH = [
   { layar: 'kalender', judul: 'Selamat datang', isi: 'Aplikasi ini membantu membuat laporan kinerja bulanan. Yuk lihat caranya, hanya 1 menit.' },
-  { layar: 'setting', sorot: '#form-setting details', judul: '1. Isi data dulu', isi: 'Isi nama panti, petugas, koordinator, dan pejabat. Cukup sekali, nanti terpakai terus.' },
+  { layar: 'setting', sorot: '#form-setting label', judul: '1. Isi data dulu', isi: 'Isi nama panti, petugas, koordinator, dan pejabat. Cukup sekali, nanti terpakai terus.' },
   { layar: 'kalender', sorot: '#penanda', judul: '2. Tandai tanggal', isi: 'Pilih tandanya, misalnya Normal, lalu ketuk tanggal-tanggalnya di kalender. Setelah Piket, besoknya otomatis jadi Lepas piket.' },
   { layar: 'kalender', sorot: '#langkah', judul: '3. Cek kegiatan', isi: 'Kegiatan terisi otomatis, tetapi tetap perlu dicek. Kotak ini selalu memberi tahu apa yang harus dilakukan berikutnya.' },
   { layar: 'kalender', sorot: '#buat-laporan', judul: '4. Buat file Word', isi: 'Kalau semua tanggal sudah ada tanda ✓, ketuk tombol ini. Setelah itu file bisa disimpan atau dikirim lewat WhatsApp.' },
@@ -17,7 +17,7 @@ export const tourSudahDilihat = () => localStorage.getItem(KUNCI) !== null;
 function letakkanSorot(sorot, target) {
   sorot.hidden = !target;
   if (!target) return;
-  target.scrollIntoView({ block: 'center' });
+  target.scrollIntoView({ block: 'start' });
   const kotak = target.getBoundingClientRect();
   Object.assign(sorot.style, {
     left: `${kotak.left - JARAK_SOROT}px`,

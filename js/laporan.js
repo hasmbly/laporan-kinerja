@@ -11,7 +11,8 @@ const LEBAR_KETERANGAN_PT = 102;
 export const perluAlasan = (jenis) => jenis === 'cuti' || jenis === 'libur';
 const perluDicek = (jenis) => jenis === 'normal' || jenis === 'piket';
 const salin = (daftar) => daftar.map((baris) => ({ ...baris }));
-const terisi = (baris) => [baris.waktu, baris.kegiatan, baris.keterangan].some((teks) => teks.trim());
+export const terisi = (baris) => [baris.waktu, baris.kegiatan, baris.keterangan].some((teks) => teks.trim());
+const rapikanAlasan = (alasan) => alasan.trim().replace(/\s+/g, ' ').toUpperCase();
 const bernomor = (baris) => Boolean(baris.waktu.trim() || !baris.kegiatan.trim());
 
 export function buatHari(jenis, { template, namaTemplate = 'biasa', alasan = '' }) {
@@ -41,7 +42,7 @@ export function tandai(semuaHari, iso, jenis, pilihan) {
 const lanjutanKemarin = (semuaHari, iso) => semuaHari[geserHari(iso, -1)]?.lanjutan ?? [];
 
 function barisSendiri(hari, adaLanjutan) {
-  if (perluAlasan(hari.jenis)) return [{ waktu: '', kegiatan: '', keterangan: hari.alasan.toUpperCase() }];
+  if (perluAlasan(hari.jenis)) return [{ waktu: '', kegiatan: '', keterangan: rapikanAlasan(hari.alasan) }];
   if (hari.jenis === 'lepas') return adaLanjutan ? [] : [{ waktu: '', kegiatan: '', keterangan: 'LEPAS PIKET' }];
   return hari.baris;
 }
@@ -63,7 +64,8 @@ export const tinggiHalaman = (daftarBaris) => 1 + daftarBaris.reduce((jumlah, ba
 
 function bisaDigabung(semuaHari, halaman, iso) {
   const hari = semuaHari[iso];
-  return halaman && perluAlasan(hari.jenis) && halaman.jenis === hari.jenis && halaman.alasan === hari.alasan
+  return halaman && perluAlasan(hari.jenis) && halaman.jenis === hari.jenis
+    && rapikanAlasan(halaman.alasan) === rapikanAlasan(hari.alasan)
     && !halaman.adaLanjutan;
 }
 
@@ -102,14 +104,23 @@ function masalahHari(semuaHari, iso) {
   return masalah ?? (hari.dicek ? null : 'belum dicek');
 }
 
+const terlaluPanjang = (semuaHari, iso) => tinggiHalaman(barisBernomor(semuaHari, iso)) > BARIS_MAKSIMAL;
+
+// Dilaporkan di hari piketnya, karena tanggal besoknya tidak punya kegiatan yang bisa diedit.
+function masalahLanjutan(semuaHari, iso) {
+  const besok = geserHari(iso, 1);
+  if (!semuaHari[iso].lanjutan || !semuaHari[besok] || semuaHari[besok].baris) return null;
+  return terlaluPanjang(semuaHari, besok) ? 'lanjutan besok paginya terlalu panjang untuk satu halaman' : null;
+}
+
+const masalahPanjang = (semuaHari, iso) => (semuaHari[iso].baris && terlaluPanjang(semuaHari, iso) ? 'terlalu panjang untuk satu halaman' : null);
+
 export function cariMasalah(semuaHari, tahun, bulan) {
   const tanggal = tanggalDalamBulan(tahun, bulan);
   const kemarin = geserHari(tanggal[0], -1);
   const diperiksa = semuaHari[kemarin]?.jenis === 'piket' ? [kemarin, ...tanggal] : tanggal;
   return diperiksa.flatMap((iso) => {
-    const pesan = masalahHari(semuaHari, iso);
-    if (pesan) return [{ iso, pesan }];
-    const terlaluPanjang = iso !== kemarin && tinggiHalaman(barisBernomor(semuaHari, iso)) > BARIS_MAKSIMAL;
-    return terlaluPanjang ? [{ iso, pesan: 'terlalu panjang untuk satu halaman' }] : [];
+    const pesan = masalahHari(semuaHari, iso) ?? masalahLanjutan(semuaHari, iso) ?? (iso === kemarin ? null : masalahPanjang(semuaHari, iso));
+    return pesan ? [{ iso, pesan }] : [];
   });
 }

@@ -1,4 +1,5 @@
 import { buatElemen, buatTombol } from './elemen.js';
+import { terisi } from './laporan.js';
 
 const ISIAN = [
   ['waktu', 'Jam', 'input'],
@@ -32,6 +33,7 @@ export function tampilkanDaftarKegiatan(wadah, daftar, simpan) {
     buatElemen('div', { className: 'aksi-baris' }, [
       buatTombol('Sisipkan di bawah', () => sisipkan(i + 1)),
       buatTombol('Hapus', () => {
+        if (terisi(baris) && !confirm(`Hapus "${baris.kegiatan || baris.keterangan || baris.waktu}"?`)) return;
         daftar.splice(i, 1);
         gambarUlang();
       }, 'bahaya'),
