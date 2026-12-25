@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="apple-mobile-web-app-title" content="Laporan">
+  <title>Laporan Kinerja</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="ikon.png">
+  <link rel="apple-touch-icon" href="ikon.png">
+  <link rel="stylesheet" href="gaya.css">
+</head>
+<body>
+  <main>
+    <section id="layar-kalender">
+      <header class="bulan">
+        <button type="button" id="bulan-sebelumnya" aria-label="Bulan sebelumnya">‹</button>
+        <h1 id="nama-bulan"></h1>
+        <button type="button" id="bulan-berikutnya" aria-label="Bulan berikutnya">›</button>
+      </header>
+
+      <p class="info" id="info-pasang" hidden>Supaya data tidak hilang, pasang dulu di iPhone: buka menu <b>Bagikan</b> di Safari, pilih <b>Tambah ke Layar Utama</b>, lalu isi data dari ikon itu.</p>
+
+      <fieldset class="penanda" id="penanda">
+        <legend>Pilih tanda, lalu ketuk tanggalnya</legend>
+      </fieldset>
+      <label class="alasan" id="kotak-alasan" hidden>Keterangan di laporan
+        <input id="alasan" autocomplete="off" placeholder="Contoh: LIBUR LEBARAN">
+      </label>
+      <label class="pilihan" id="kotak-ramadan" hidden><input type="checkbox" id="ramadan"> Pakai kegiatan Ramadan</label>
+
+      <div class="kalender" id="kalender"></div>
+      <p class="petunjuk" id="petunjuk"></p>
+
+      <div class="aksi">
+        <button type="button" class="utama" id="buat-laporan">Buat laporan Word</button>
+        <button type="button" id="buat-cover">Buat cover Word</button>
+      </div>
+      <div id="hasil" role="status"></div>
+    </section>
+
+    <section id="layar-kegiatan" hidden>
+      <h1>Kegiatan</h1>
+      <p class="petunjuk">Kegiatan di sini menjadi isi awal saat tanggal ditandai. Tanggal yang sudah ditandai tidak ikut berubah.</p>
+      <label>Dipakai untuk <select id="pilih-template"></select></label>
+      <label>Bagian
+        <select id="pilih-bagian">
+          <option value="normal">Hari normal</option>
+          <option value="piket">Piket, hari pertama</option>
+          <option value="lanjutan">Piket, lanjutan besok pagi</option>
+        </select>
+      </label>
+      <div id="isi-template"></div>
+    </section>
+
+    <section id="layar-setting" hidden>
+      <h1>Setting</h1>
+      <p class="petunjuk">Data hanya disimpan di HP ini. Perubahan langsung tersimpan.</p>
+      <form id="form-setting"></form>
+      <h2>Backup</h2>
+      <p class="petunjuk">Simpan backup setelah selesai membuat laporan, supaya data aman kalau HP rusak atau ganti.</p>
+      <div class="aksi">
+        <button type="button" id="backup">Simpan backup</button>
+        <label class="tombol">Kembalikan dari backup<input type="file" id="restore" accept=".json,application/json"></label>
+      </div>
+      <div id="hasil-backup" role="status"></div>
+    </section>
+  </main>
+
+  <nav>
+    <button type="button" data-layar="kalender">Kalender</button>
+    <button type="button" data-layar="kegiatan">Kegiatan</button>
+    <button type="button" data-layar="setting">Setting</button>
+  </nav>
+
+  <dialog id="editor">
+    <header>
+      <h2 id="judul-editor"></h2>
+      <button type="button" id="tutup-editor">Tutup</button>
+    </header>
+    <div id="isi-editor"></div>
+    <footer id="aksi-editor"></footer>
+  </dialog>
+
+  <script src="vendor/jszip.min.js"></script>
+  <script type="module" src="js/aplikasi.js"></script>
+</body>
+</html>
